@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: blog-uploads-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/data/blog-uploads" # This matches your minikube mount
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: blog-uploads-pvc
+spec:
+  storageClassName: manual # Must match the PV
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blog-backend
+  template:
+    metadata:
+      labels:
+        app: blog-backend
+    spec:
+      containers:
+      - name: backend
+        # Replace 'yourusername' with your actual Docker Hub username
+        image: harshit29092004/blog-backend:1.0  # Must match the tag you pushed
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5000
+        env:
+        - name: MONGO_URI
+          value: "mongodb://mongodb-service:27017/practice_db"
+        - name: JWT_SECRET
+          value: "your_super_secret_key"
+        - name: NODE_ENV
+          value: "production"
+        volumeMounts:
+        - name: upload-storage
+          # Matches the WORKDIR in your Dockerfile and code logic
+          mountPath: /usr/src/app/uploads
+      volumes:
+      - name: upload-storage
+        persistentVolumeClaim:
+          # This connects to the PVC syncing with C:\Users\lmart\k8s-practice\blog-uploads
+          claimName: blog-uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: blog-backend
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+      # You can access your backend at http://<minikube-ip>:30002
+      nodePort: 30002
